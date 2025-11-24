@@ -1,0 +1,6 @@
+x_wall = 0.5;
+wall_thickness = 0.02;
+
+y_centre = 0.5;
+slit_aperture = 0.05;
+separation = 0.05;

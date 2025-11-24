@@ -1,0 +1,6 @@
+{
+    "files.associations": {
+        "armadillo": "cpp",
+        "complex": "cpp"
+    }
+}

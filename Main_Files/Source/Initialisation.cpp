@@ -49,7 +49,7 @@ void init_potential(arma::mat& V, arma::vec& x, arma::vec& y,
                               double V0) {
     
     // Read in barrier parameters from file
-    std::ifstream infile("init_potential.txt");
+    std::ifstream infile("../Include/init_potential.txt");
     double x_wall, wall_thickness;
     double y_centre, slit_aperture, separation;
     infile >> x_wall >> wall_thickness;

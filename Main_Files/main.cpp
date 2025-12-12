@@ -24,7 +24,7 @@ void run_simulation(const Params& p,
 // Main
 int main(int argc, char** argv) {
     Params p = read_params("params.txt");
-
+    // Example usage of initialization functions - must be implemented though
     arma::cx_mat V = init_potential(p);
     arma::cx_mat u = init_state(p);
     arma::cx_mat A, B;

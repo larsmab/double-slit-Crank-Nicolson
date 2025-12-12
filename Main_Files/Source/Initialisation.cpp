@@ -76,7 +76,7 @@ void init_potential(arma::mat& V, arma::vec& x, arma::vec& y,
             
             // Check if the point is inside the barrier region
             bool in_wall_x = (x(i) >= wall_x_min) && (x(i) <= wall_x_max);
-            // bool in_middle_piece = (y(j) >= mid_y_min) && (y(j) <= mid_y_max); (Unnecessary?...)
+            // bool in_middle_piece = (y(j) >= mid_y_min) && (y(j) <= mid_y_max);
 
             // Check if in either slit
             bool in_upper_slit = (y(j) >= upper_slit_y_min) && (y(j) <= upper_slit_y_max);

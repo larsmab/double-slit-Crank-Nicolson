@@ -22,5 +22,6 @@ void build_CN_matrices(const Params& p, arma::cx_mat& A, arma::cx_mat& B);
 // Run the simulation
 void run_simulation(const Params& p,
                     const arma::cx_mat& V,
+                    arma::cx_mat& U_0,
                     const arma::cx_mat& A,
                     const arma::cx_mat& B);

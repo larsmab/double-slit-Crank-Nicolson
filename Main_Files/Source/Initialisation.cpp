@@ -1,10 +1,27 @@
 #include <armadillo>
 #include <iostream>
+#include "functions.h"
+    
+Params read_params(const std::string& filename) {
+    Params params;
+    std::ifstream infile(filename);
+    // If no file found, return error and exit
+    if (!infile) {
+        std::cerr << "Error opening parameter file: " << filename << std::endl;
+        exit(1);
+    }
+    // Read parameters from file
+    infile >> params.h >> params.dt >> params.T;
+    infile >> params.xc >> params.sigma_x >> params.px;
+    infile >> params.yc >> params.sigma_y >> params.py;
+    infile >> params.v0;
+    infile.close();
+    return params;
+}
 
-
-void init_state(arma::cx_mat& u, arma::vec& x,
-                      arma::vec& y,
-                      int x_c, int y_c, int sigma_x, int sigma_y, 
+void init_state(arma::cx_mat& u, arma::vec& x, arma::vec& y,
+                      int x_c, int y_c, 
+                      int sigma_x, int sigma_y, 
                       double p_x, double p_y) {
     
     // The length of the vectors

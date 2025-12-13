@@ -3,10 +3,12 @@
 #include "sim.h"
 
 
-Sim::Sim(int in_M, int in_T)
+Sim::Sim(int in_M, double in_T, double in_dt, double in_h)
 {
     M = in_M;
     T = in_T;
+    dt = in_dt;
+    h = in_h;
 }
 
 int Sim::index(int i, int j) {

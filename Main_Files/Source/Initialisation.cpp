@@ -20,12 +20,18 @@ Params read_params(const std::string& filename) {
 }
 
 void init_state(arma::cx_mat& u, arma::vec& x, arma::vec& y,
-                      int x_c, int y_c, 
-                      int sigma_x, int sigma_y, 
-                      double p_x, double p_y) {
+                      Params params) {
     
     // The length of the vectors
     int N = x.n_elem;
+
+    // Extract parameters
+    double x_c = params.xc;
+    double y_c = params.yc;
+    double sigma_x = params.sigma_x;
+    double sigma_y = params.sigma_y;
+    double p_x = params.px;
+    double p_y = params.py;
 
     // Loop over all elements to initialise the wavefunciton
     for (int i = 0; i < N; i ++) {

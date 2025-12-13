@@ -18,10 +18,10 @@ void init_state(const Params& params, arma::cx_mat& u, arma::vec& x, arma::vec& 
 // Initialise the potential with double-slit barrier(s)
 void init_potential(const Params& params, arma::cx_mat& V, arma::vec& x, arma::vec& y);
 // Build Crank-Nicolson matrices A and B
-void build_CN_matrices(const Params& p, arma::cx_mat& A, arma::cx_mat& B);
+void build_CN_matrices(const Params& p, arma::sp_cx_mat& A, arma::sp_cx_mat& B);
 // Run the simulation
 void run_simulation(const Params& p,
                     const arma::cx_mat& V,
                     arma::cx_mat& U_0,
-                    const arma::cx_mat& A,
-                    const arma::cx_mat& B);
+                    const arma::sp_cx_mat& A,
+                    const arma::sp_cx_mat& B);

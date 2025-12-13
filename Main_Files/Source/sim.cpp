@@ -160,6 +160,7 @@ void Sim::init_state() {
     }
 
     // Normalise the wavefunction
+    // Project requirement: sum(|u|^2) = 1 (probability, not density)
     double norm = std::sqrt(arma::accu(arma::abs(u) % arma::abs(u)));
     u /= norm;
 }
@@ -210,7 +211,7 @@ void Sim::init_potential() {
 
 // Run simulation function
 void Sim::run_simulation() {
-    int dim_inr = (M-2) * (M-2);
+    int dim_inr = (M-2) * (M-2); // Number of interior points
     arma::cx_vec u_vec(dim_inr);
     arma::cx_vec b_vec(dim_inr);
     

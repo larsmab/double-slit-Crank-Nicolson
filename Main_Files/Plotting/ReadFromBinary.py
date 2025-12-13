@@ -32,4 +32,4 @@ evolution = np.memmap('../../Results/evolution.bin',
 # Access specific timestep, e.g., timestep 100:
 u_100 = evolution[100]
 print(f"\nTimestep 100 shape: {u_100.shape}")
-print(f"Probability (should be ~1): {np.sum(np.abs(u_100)**2) * h * h}")
+print(f"Total probability (should be ~1): {np.sum(np.abs(u_100)**2)}")

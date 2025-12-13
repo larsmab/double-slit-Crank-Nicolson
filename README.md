@@ -1,6 +1,20 @@
 # Title
 ---
 
+## Note to self
+To use SuperLU, armadillo must be rebuilt with this enabled.
+Run the following commands (Given that armadillo is installed)
+
+```bash
+brew install superlu
+brew reinstall armadillo --build-from-source
+```
+SuerLU should now be avaliable, and the code should run with (From Main Files directory)
+```bash
+g++ main.cpp Source/sim.cpp -o main.bin -O3 -I/opt/homebrew/include -L/opt/homebrew/lib -larmadillo -lsuperlu
+./main.bin Include/init_params.txt
+```
+
 ## Description
 
 Description of project

@@ -1,6 +1,7 @@
 #include <armadillo>
 #include <iostream>
 #include <fstream>
+#include <iomanip>
 #include "../Include/sim.h"
 
 Sim::Sim(const std::string& filename)
@@ -208,7 +209,7 @@ void Sim::init_potential() {
 }
 
 // Run simulation function
-void Sim::run_simulation(int output_interval) {
+void Sim::run_simulation() {
     int dim_inr = (M-2) * (M-2);
     arma::cx_vec u_vec(dim_inr);
     arma::cx_vec b_vec(dim_inr);
@@ -224,13 +225,28 @@ void Sim::run_simulation(int output_interval) {
     // Number of time steps
     int num_steps = static_cast<int>(T / dt);
     
-    // Output initial state
-    std::ofstream outfile("Results/Time_Evolution.txt");
-    outfile << "# Time step: 0, Time: 0.0" << std::endl;
-    outfile << u << std::endl;
-    outfile.close();
+    // Open binary file for writing all timesteps
+    std::ofstream outfile("../Results/evolution.bin", std::ios::binary);
+    if (!outfile) {
+        std::cerr << "Error: Could not open output file!" << std::endl;
+        exit(1);
+    }
+    
+    // Write initial state to binary file
+    outfile.write(reinterpret_cast<const char*>(u.memptr()), u.n_elem * sizeof(std::complex<double>));
+    
+    // Create time vector
+    arma::vec times(num_steps + 1);
+    times(0) = 0.0;
+    
+    // Save parameters as a vector for Python analysis
+    arma::vec param_vec = {static_cast<double>(M), h, dt, T, 
+                           params.xc, params.yc, params.sigma_x, 
+                           params.sigma_y, params.px, params.py, params.v0};
+    param_vec.save("../Results/parameters.bin");
     
     std::cout << "Starting simulation with " << num_steps << " time steps..." << std::endl;
+    std::cout << "Output will be saved to ../Results/evolution.bin" << std::endl;
     
     // Time evolution loop
     for (int n = 0; n < num_steps; n++) {
@@ -240,29 +256,43 @@ void Sim::run_simulation(int output_interval) {
         // Solve: A * u_next = b
         u_vec = arma::spsolve(A, b_vec, "superlu");
         
-        // Output at specified intervals
-        if ((n + 1) % output_interval == 0) {
-            // Convert vector back to matrix for output
-            u_next.zeros();
-            for (int i = 1; i < M-1; i++) {
-                for (int j = 1; j < M-1; j++) {
-                    int k = index(i, j);
-                    u_next(i, j) = u_vec(k);
-                }
+        // Progress bar every 1%
+        if ((n + 1) % (num_steps / 100) == 0 || n == 0) {
+            double progress = 100.0 * (n + 1) / num_steps;
+            int barWidth = 50;
+            int pos = static_cast<int>(barWidth * progress / 100.0);
+
+            std::cout << "\r[";
+            for (int i = 0; i < barWidth; ++i) {
+                if (i < pos) std::cout << "=";
+                else if (i == pos) std::cout << ">";
+                else std::cout << " ";
             }
-            
-            // Append to file
-            std::cout << "Test" << std::endl;
-            std::ofstream outfile("Results/Time_Evolution.txt", std::ios::app);
-            double current_time = (n + 1) * dt;
-            outfile << "# Time step: " << (n + 1) << ", Time: " << current_time << std::endl;
-            outfile << u_next << std::endl;
-            outfile.close();
-            
-            std::cout << "Output at step " << (n + 1) << " / " << num_steps 
-                      << " (t = " << current_time << ")" << std::endl;
+            std::cout << "] " << std::fixed << std::setprecision(1)
+                      << progress << " %" << std::flush;
         }
+
+        // Convert vector back to matrix
+        u_next.zeros();
+        for (int i = 1; i < M-1; i++) {
+            for (int j = 1; j < M-1; j++) {
+                int k = index(i, j);
+                u_next(i, j) = u_vec(k);
+            }
+        }
+        
+        // Write matrix to binary file (appended sequentially)
+        outfile.write(reinterpret_cast<const char*>(u_next.memptr()), u_next.n_elem * sizeof(std::complex<double>));
+        
+        double current_time = (n + 1) * dt;
+        times(n + 1) = current_time;
     }
+    
+    outfile.close();
+    std::cout << std::endl; // New line after progress bar
+    
+    // Save time vector to binary file
+    times.save("../Results/times.bin");
     
     // Store final state in u
     u.zeros();

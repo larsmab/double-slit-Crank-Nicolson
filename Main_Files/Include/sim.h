@@ -36,7 +36,7 @@ public:
     void init_potential();
 
     // Run the simulation
-    void run_simulation(int output_interval = 100);
+    void run_simulation();
 
 private:
     // Read parameters from file (helper function)

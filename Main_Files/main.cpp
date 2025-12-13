@@ -17,7 +17,7 @@ int main(int argc, char** argv) {
     Sim simulation(param_file);
     
     // Run the simulation with output every 100 time steps
-    simulation.run_simulation(100);
+    simulation.run_simulation();
     
     return 0;
 }

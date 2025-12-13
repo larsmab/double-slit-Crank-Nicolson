@@ -1,3 +1,7 @@
+#ifndef FUN_H
+#define FUN_H
+
+
 #include <armadillo>
 #include <iostream>
 #include "initialisation.h"
@@ -13,3 +17,6 @@ void run_simulation(const Params& p,
                     arma::cx_mat& U_0,
                     const arma::sp_cx_mat& A,
                     const arma::sp_cx_mat& B);
+
+
+#endif FUN_H

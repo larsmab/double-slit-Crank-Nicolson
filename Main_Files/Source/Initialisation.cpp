@@ -1,6 +1,6 @@
 #include <armadillo>
 #include <iostream>
-#include "functions.h"
+#include "initialisation.h"
     
 Params read_params(const std::string& filename) {
     Params params;

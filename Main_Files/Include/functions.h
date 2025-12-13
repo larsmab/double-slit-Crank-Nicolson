@@ -19,4 +19,5 @@ void run_simulation(const Params& p,
                     const arma::sp_cx_mat& B);
 
 
-#endif FUN_H
+#endif
+

@@ -167,7 +167,7 @@ void Sim::init_state() {
 
 void Sim::init_potential() {
     // Read in barrier parameters from file
-    std::ifstream infile("../Include/init_potential.txt");
+    std::ifstream infile("Main_Files/Include/init_potential.txt");
     double x_wall, wall_thickness;
     double y_centre, slit_aperture, separation;
     infile >> x_wall >> wall_thickness;
@@ -244,10 +244,10 @@ void Sim::run_simulation(std::string output_file_path) {
     arma::vec param_vec = {static_cast<double>(M), h, dt, T, 
                            params.xc, params.yc, params.sigma_x, 
                            params.sigma_y, params.px, params.py, params.v0};
-    param_vec.save("../Results/parameters.bin");
+    param_vec.save("Results/parameters.bin");
     
     std::cout << "Starting simulation with " << num_steps << " time steps..." << std::endl;
-    std::cout << "Output will be saved to ../Results/evolution.bin" << std::endl;
+    std::cout << "Output will be saved to " << output_file_path << std::endl;
     
     // Time evolution loop
     for (int n = 0; n < num_steps; n++) {
@@ -293,7 +293,7 @@ void Sim::run_simulation(std::string output_file_path) {
     std::cout << std::endl; // New line after progress bar
     
     // Save time vector to binary file
-    times.save("../Results/times.bin");
+    times.save("Results/times.bin");
     
     // Store final state in u
     u.zeros();

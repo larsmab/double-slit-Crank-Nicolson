@@ -168,10 +168,21 @@ void Sim::init_state() {
 void Sim::init_potential() {
     // Read in barrier parameters from file
     std::ifstream infile("Main_Files/Include/init_potential.txt");
+    if (!infile) {
+        std::cerr << "Error opening potential file!" << std::endl;
+        exit(1);
+    }
+    
     double x_wall, wall_thickness;
     double y_centre, slit_aperture, separation;
-    infile >> x_wall >> wall_thickness;
-    infile >> y_centre >> slit_aperture >> separation;
+    
+    // Read parameters in "key = value" format
+    std::string key, equals;
+    infile >> key >> equals >> x_wall;
+    infile >> key >> equals >> wall_thickness;
+    infile >> key >> equals >> y_centre;
+    infile >> key >> equals >> slit_aperture;
+    infile >> key >> equals >> separation;
     infile.close();
 
     // Derive geometry

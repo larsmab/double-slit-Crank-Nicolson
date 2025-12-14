@@ -7,7 +7,7 @@ sigma_x = 0.05
 px = 200
 
 yc = 0.5
-sigma_y = 0.05
+sigma_y = 0.10
 py = 0
 
-v0 = 0
+v0 = 1e10

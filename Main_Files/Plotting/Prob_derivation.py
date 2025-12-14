@@ -1,27 +1,18 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import os
-
+from ReadFromBinary import read_from_binary
 
 def plot_prob_derivation(evolution_file, time_file, param_file, title, save):
-    with open(param_file, 'rb') as f:
-        # Read header line
-        header_line = f.readline().decode('ascii').strip()
-        # Read dimensions line
-        dims_line = f.readline().decode('ascii').strip()
-        n_rows, n_cols = map(int, dims_line.split())
-        # Read binary data
-        params = np.fromfile(f, dtype=np.float64, count=n_rows * n_cols)
+
+    params, psi = read_from_binary(param_file, evolution_file) # Read from binary file
+
     M = int(params[0])
     h = params[1]
     dt = params[2]
     T = params[3]
     num_steps = int(T / dt)
 
-    psi = np.memmap(evolution_file, 
-                      dtype=np.complex128, 
-                      mode='r', 
-                      shape=(num_steps + 1, M, M))
     times = np.linspace(0, T, num_steps + 1)
 
     # Compute total probability at each time

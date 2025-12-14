@@ -37,7 +37,7 @@ SuerLU should now be avaliable. If you do not want to use SuperLU, you are free 
 
 1. Clone the repository:
    ```bash
-   git clone https://github.uio.no/willism/FYS3150_Project_5.git
+   git clone https://github.uio.no/willism/Simulating-the-Double-Slit-Experiment-With-the-Crank-Nicolson-Method.git
    ```
 
 2. Install dependencies:
@@ -102,7 +102,7 @@ SuerLU should now be avaliable. If you do not want to use SuperLU, you are free 
 - **Avoid:** Leaving it outdated when major changes are made.
 ---
 
-### `GeniusTitle.pdf`
+### `Simulating_the_Double_Slit_Experiment_With_the_Crank-Nicolson_Method.pdf`
 - **Purpose:** The written report based on this repository
 - **You can:** Read it for a detailed explanation of the implementation and findings
 - **Avoid:** Using the contents of this file without citing it properly

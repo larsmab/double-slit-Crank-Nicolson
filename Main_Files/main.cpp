@@ -17,7 +17,7 @@ int main(int argc, char** argv) {
     Sim simulation(param_file);
     
     // Run the simulation with output every 100 time steps
-    simulation.run_simulation("7");
+    simulation.run_simulation("8"); // Rename to whatever name you want appended to output files
     
     return 0;
 }

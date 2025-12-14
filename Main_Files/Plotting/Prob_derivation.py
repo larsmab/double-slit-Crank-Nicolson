@@ -6,7 +6,6 @@ from ReadFromBinary import read_from_binary
 def plot_prob_derivation(evolution_file, param_file, title, save):
 
     params, psi = read_from_binary(param_file, evolution_file) # Read from binary file
-
     M = int(params[0])
     T = params[3]
     num_states = psi.shape[0]
@@ -15,7 +14,8 @@ def plot_prob_derivation(evolution_file, param_file, title, save):
     times = np.linspace(0, T, num_states)
 
     # Compute total probability at each time
-    P = np.sum(np.abs(psi)**2, axis=(1, 2))
+    P = np.sum(np.abs(psi)**2, axis = (1,2))
+
 
     # Deviation from 1
     deviation = np.abs(P - 1.0)
@@ -37,7 +37,7 @@ def plot_prob_derivation(evolution_file, param_file, title, save):
     fig, ax = plt.subplots(figsize=(FIG_WIDTH, FIG_HEIGHT))
     ax.plot(times, deviation)
     ax.set_xlabel("Time", fontsize = 12)
-    ax.set_ylabel("|P(t)-1|", fontsize = 12)
+    ax.set_ylabel("$|P(t)-1|$", fontsize = 12)
     if title:
         ax.set_title(title)
     if save:
@@ -45,5 +45,5 @@ def plot_prob_derivation(evolution_file, param_file, title, save):
         plt.savefig(f"{pdf_name}")
     plt.show()
 
-#plot_prob_derivation("Results/evolution_7.bin","Results/times_7.bin","Results/parameters_7.bin", title = None,save = "test.pdf" )
+plot_prob_derivation("Results/evolution_7.bin","Results/parameters_7.bin", title = None,save = "test.pdf" )
 plot_prob_derivation("Results/evolution_7_2.bin","Results/parameters_7_2.bin", title = None,save = "test2.pdf" )

@@ -210,7 +210,7 @@ void Sim::init_potential() {
 }
 
 // Run simulation function
-void Sim::run_simulation() {
+void Sim::run_simulation(std::string output_file_path) {
     int dim_inr = (M-2) * (M-2); // Number of interior points
     arma::cx_vec u_vec(dim_inr);
     arma::cx_vec b_vec(dim_inr);
@@ -227,7 +227,7 @@ void Sim::run_simulation() {
     int num_steps = static_cast<int>(T / dt);
     
     // Open binary file for writing all timesteps
-    std::ofstream outfile("../Results/evolution.bin", std::ios::binary);
+    std::ofstream outfile(output_file_path, std::ios::binary);
     if (!outfile) {
         std::cerr << "Error: Could not open output file!" << std::endl;
         exit(1);

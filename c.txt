@@ -1,0 +1,7 @@
+g++ -std=c++14 Main_files/Source/prob.cpp Main_files/Source/sim.cpp \
+  -I/Users/yangliu/armadillo-local/usr/local/include \
+  -L/Users/yangliu/armadillo-local/usr/local/lib \
+  -Wl,-rpath,/Users/yangliu/armadillo-local/usr/local/lib \
+  -larmadillo \
+  -framework Accelerate \
+  -o prob

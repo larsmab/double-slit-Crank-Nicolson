@@ -3,7 +3,7 @@ import matplotlib.pyplot as plt
 import os
 
 
-def plot_prob_derivation(evolution_file, time_file, param_file, title, save):
+def plot_prob_derivation(evolution_file, param_file, title, save):
     with open(param_file, 'rb') as f:
         # Read header line
         header_line = f.readline().decode('ascii').strip()
@@ -56,4 +56,4 @@ def plot_prob_derivation(evolution_file, time_file, param_file, title, save):
     plt.show()
 
 #plot_prob_derivation("Results/evolution_7.bin","Results/times_7.bin","Results/parameters_7.bin", title = None,save = "test.pdf" )
-plot_prob_derivation("Results/evolution_7_2.bin","Results/times_7_2.bin","Results/parameters_7_2.bin", title = None,save = "test2.pdf" )
+plot_prob_derivation("Results/evolution_7_2.bin","Results/parameters_7_2.bin", title = None,save = "test2.pdf" )

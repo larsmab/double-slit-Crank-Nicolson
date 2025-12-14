@@ -66,89 +66,83 @@ def plot_prob_colourmap(evolution_file, param_file, times_to_plot=[0.0, 0.001, 0
     COLUMNWIDTH_PT = 246.0 # LaTeX \columnwidth
     INCHES_PER_PT = 1/72.27
     FIG_WIDTH = COLUMNWIDTH_PT * INCHES_PER_PT * 1.75
+    FIG_HEIGHT = FIG_WIDTH * 1.0    # Square aspect ratio for single plots
     
-    # Create subplots
-    n_plots = len(times_to_plot)
-    FIG_HEIGHT = FIG_WIDTH * 0.6    # adjust aspect ratio for multiple subplots
-    fig, axes = plt.subplots(1, n_plots, figsize=(FIG_WIDTH * 3, FIG_HEIGHT * 1.5))
-    
-    # Handle single plot case
-    if n_plots == 1:
-        axes = [axes]
-    
-    # Plot each timestep
-    for i, (u, t, ax) in enumerate(zip(u_list, actual_times, axes)):
-        im = ax.imshow(np.abs(u)**2, extent=[0, 1, 0, 1], origin='lower', cmap='viridis', aspect='equal')
+    # Plot probability density for each timestep
+    for i, (u, t) in enumerate(zip(u_list, actual_times)):
+        fig, ax = plt.subplots(figsize=(FIG_WIDTH, FIG_HEIGHT*0.8))
+        
+        im = ax.imshow(np.abs(u)**2, extent=[0, 1, 0, 1], origin='lower', cmap='magma', aspect='equal')
         cbar = plt.colorbar(im, ax=ax, fraction=0.046, pad=0.04, format='%.1e')
         cbar.set_label('Probability Density', rotation=270, labelpad=15)
         ax.set_title(f't = {t:.3f}', fontsize=12)
         ax.set_xlabel('x', fontsize=12)
         ax.set_ylabel('y', fontsize=12)
-    
-    if title:
-        fig.suptitle(title)
-    
-    plt.tight_layout(pad=2.0, w_pad=3.0)
-    
-    if save:
-        base = os.path.splitext(os.path.basename(evolution_file))[0]
-        pdf_name = f"Results/{base}_colourmap.pdf"
-        plt.savefig(pdf_name)
-        print(f"\nSaved figure to {pdf_name}")
-    
-    plt.show()
+        
+        if title:
+            ax.set_title(f'{title} - t = {t:.3f}', fontsize=12)
+        
+        plt.tight_layout()
+        
+        if save:
+            base = os.path.splitext(os.path.basename(evolution_file))[0]
+            pdf_name = f"Results/{base}_prob_t{i}.pdf"
+            plt.savefig(pdf_name)
+            print(f"Saved figure to {pdf_name}")
+        
+        plt.show()
 
-    # Create new figure for real part
-    fig_real, axes_real = plt.subplots(1, n_plots, figsize=(FIG_WIDTH * 3, FIG_HEIGHT * 1.5))
-    if n_plots == 1:
-        axes_real = [axes_real]
-    
-    for i, (u, t, ax) in enumerate(zip(u_list, actual_times, axes_real)):
-        real = ax.imshow(np.real(u), extent=[0, 1, 0, 1], origin='lower', cmap='RdBu', aspect='equal')
+    # Plot real part for each timestep
+    for i, (u, t) in enumerate(zip(u_list, actual_times)):
+        fig, ax = plt.subplots(figsize=(FIG_WIDTH, FIG_HEIGHT*0.8))
+        
+        real_data = np.abs(np.real(u))
+        real = ax.imshow(real_data, extent=[0, 1, 0, 1], origin='lower', cmap='magma', 
+                        aspect='equal')
         cbar = plt.colorbar(real, ax=ax, fraction=0.046, pad=0.04, format='%.1e')
         cbar.set_label('Re(u)', rotation=270, labelpad=15)
         ax.set_title(f't = {t:.3f}', fontsize=12)
         ax.set_xlabel('x', fontsize=12)
         ax.set_ylabel('y', fontsize=12)
-    
-    if title:
-        fig_real.suptitle(f"{title} - Real Part")
-    
-    plt.tight_layout(pad=2.0, w_pad=3.0)
-    
-    if save:
-        base = os.path.splitext(os.path.basename(evolution_file))[0]
-        pdf_name = f"Results/{base}_real.pdf"
-        plt.savefig(pdf_name)
-        print(f"\nSaved figure to {pdf_name}")
-    
-    plt.show()
+        
+        if title:
+            ax.set_title(f'{title} Real - t = {t:.3f}', fontsize=12)
+        
+        plt.tight_layout()
+        
+        if save:
+            base = os.path.splitext(os.path.basename(evolution_file))[0]
+            pdf_name = f"Results/{base}_real_t{i}.pdf"
+            plt.savefig(pdf_name)
+            print(f"Saved figure to {pdf_name}")
+        
+        plt.show()
 
-    # Create new figure for imaginary part
-    fig_imag, axes_imag = plt.subplots(1, n_plots, figsize=(FIG_WIDTH * 3, FIG_HEIGHT * 1.5))
-    if n_plots == 1:
-        axes_imag = [axes_imag]
-    
-    for i, (u, t, ax) in enumerate(zip(u_list, actual_times, axes_imag)):
-        imag = ax.imshow(np.imag(u), extent=[0, 1, 0, 1], origin='lower', cmap='RdBu', aspect='equal')
+    # Plot imaginary part for each timestep
+    for i, (u, t) in enumerate(zip(u_list, actual_times)):
+        fig, ax = plt.subplots(figsize=(FIG_WIDTH, FIG_HEIGHT*0.8))
+        
+        imag_data = np.abs(np.imag(u))
+        imag = ax.imshow(imag_data, extent=[0, 1, 0, 1], origin='lower', cmap='magma', 
+                        aspect='equal')
         cbar = plt.colorbar(imag, ax=ax, fraction=0.046, pad=0.04, format='%.1e')
         cbar.set_label('Im(u)', rotation=270, labelpad=15)
         ax.set_title(f't = {t:.3f}', fontsize=12)
         ax.set_xlabel('x', fontsize=12)
         ax.set_ylabel('y', fontsize=12)
-    
-    if title:
-        fig_imag.suptitle(f"{title} - Imaginary Part")
-    
-    plt.tight_layout(pad=2.0, w_pad=3.0)
-    
-    if save:
-        base = os.path.splitext(os.path.basename(evolution_file))[0]
-        pdf_name = f"Results/{base}_imag.pdf"
-        plt.savefig(pdf_name)
-        print(f"\nSaved figure to {pdf_name}")
-    
-    plt.show()
+        
+        if title:
+            ax.set_title(f'{title} Imag - t = {t:.3f}', fontsize=12)
+        
+        plt.tight_layout()
+        
+        if save:
+            base = os.path.splitext(os.path.basename(evolution_file))[0]
+            pdf_name = f"Results/{base}_imag_t{i}.pdf"
+            plt.savefig(pdf_name)
+            print(f"Saved figure to {pdf_name}")
+        
+        plt.show()
 
 plot_prob_colourmap('Results/evolution_8.bin', 
                       'Results/parameters_8.bin', 

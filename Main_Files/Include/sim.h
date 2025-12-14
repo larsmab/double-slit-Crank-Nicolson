@@ -36,7 +36,7 @@ public:
     void init_potential();
 
     // Run the simulation
-    void run_simulation();
+    void run_simulation(std::string output_file_path="../Results/evolution.bin");
 
 private:
     // Read parameters from file (helper function)

@@ -227,7 +227,7 @@ void Sim::run_simulation() {
     int num_steps = static_cast<int>(T / dt);
     
     // Open binary file for writing all timesteps
-    std::ofstream outfile("../Results/evolution.bin", std::ios::binary);
+    std::ofstream outfile("Results/evolution.bin", std::ios::binary);
     if (!outfile) {
         std::cerr << "Error: Could not open output file!" << std::endl;
         exit(1);

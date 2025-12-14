@@ -8,12 +8,11 @@ def plot_prob_derivation(evolution_file, param_file, title, save):
     params, psi = read_from_binary(param_file, evolution_file) # Read from binary file
 
     M = int(params[0])
-    h = params[1]
-    dt = params[2]
     T = params[3]
-    num_steps = int(T / dt)
+    num_states = psi.shape[0]
 
-    times = np.linspace(0, T, num_steps + 1)
+
+    times = np.linspace(0, T, num_states)
 
     # Compute total probability at each time
     P = np.sum(np.abs(psi)**2, axis=(1, 2))

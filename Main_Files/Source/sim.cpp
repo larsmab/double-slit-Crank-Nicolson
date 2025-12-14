@@ -2,10 +2,14 @@
 #include <iostream>
 #include <fstream>
 #include <iomanip>
+#include <vector>
 #include "../Include/sim.h"
 
-Sim::Sim(const std::string& filename)
+Sim::Sim(const std::string& filename, int number_of_slits)
 {
+    // Store number of slits
+    num_slits = number_of_slits;
+    
     // Read parameters from file
     params = read_params(filename);
     
@@ -27,7 +31,7 @@ Sim::Sim(const std::string& filename)
     V.set_size(M, M);
 
     init_state(); // Initialise the state
-    init_potential(); // Initialise the potential
+    init_potential(number_of_slits); // Initialise the potential
     std::tie(A, B) = gen_AB(); // Generate Crank-Nicolson matrices
 }
 
@@ -165,7 +169,7 @@ void Sim::init_state() {
     u /= norm;
 }
 
-void Sim::init_potential() {
+void Sim::init_potential(int number_of_slits) {
     // Read in barrier parameters from file
     std::ifstream infile("Main_Files/Include/init_potential.txt");
     if (!infile) {
@@ -185,18 +189,51 @@ void Sim::init_potential() {
     infile >> key >> equals >> separation;
     infile.close();
 
-    // Derive geometry
+    // Derive wall geometry
     double wall_x_min = x_wall - wall_thickness/2.0;
     double wall_x_max = x_wall + wall_thickness/2.0;
 
-    double mid_y_min = y_centre - separation/2.0;
-    double mid_y_max = y_centre + separation/2.0;
-
-    double upper_slit_y_min = mid_y_max;
-    double upper_slit_y_max = mid_y_max + slit_aperture;
-
-    double lower_slit_y_max = mid_y_min;
-    double lower_slit_y_min = mid_y_min - slit_aperture;
+    // Generate slit positions based on number_of_slits
+    std::vector<std::pair<double, double>> slits;
+    
+    if (number_of_slits == 1) {
+        // Single slit centered at y_centre
+        double slit_y_min = y_centre - slit_aperture/2.0;
+        double slit_y_max = y_centre + slit_aperture/2.0;
+        slits.push_back({slit_y_min, slit_y_max});
+    }
+    else if (number_of_slits == 2) {
+        // Two slits symmetrically placed around y_centre
+        double mid_y_min = y_centre - separation/2.0;
+        double mid_y_max = y_centre + separation/2.0;
+        
+        double lower_slit_y_min = mid_y_min - slit_aperture;
+        double lower_slit_y_max = mid_y_min;
+        
+        double upper_slit_y_min = mid_y_max;
+        double upper_slit_y_max = mid_y_max + slit_aperture;
+        
+        slits.push_back({lower_slit_y_min, lower_slit_y_max});
+        slits.push_back({upper_slit_y_min, upper_slit_y_max});
+    }
+    else if (number_of_slits == 3) {
+        // Three slits: one centered, two symmetrically above and below
+        // Center slit
+        double center_slit_y_min = y_centre - slit_aperture/2.0;
+        double center_slit_y_max = y_centre + slit_aperture/2.0;
+        slits.push_back({center_slit_y_min, center_slit_y_max});
+        
+        // Lower and upper slits at distance (separation + slit_aperture) from center
+        double offset = separation + slit_aperture;
+        
+        double lower_slit_y_min = y_centre - offset - slit_aperture/2.0;
+        double lower_slit_y_max = y_centre - offset + slit_aperture/2.0;
+        slits.push_back({lower_slit_y_min, lower_slit_y_max});
+        
+        double upper_slit_y_min = y_centre + offset - slit_aperture/2.0;
+        double upper_slit_y_max = y_centre + offset + slit_aperture/2.0;
+        slits.push_back({upper_slit_y_min, upper_slit_y_max});
+    }
     
     // Loop over all M grid points (0 to M-1)
     for (int i = 0; i < M; i++) {
@@ -204,14 +241,17 @@ void Sim::init_potential() {
             // Check if the point is inside the barrier region
             bool in_wall_x = (x(i) >= wall_x_min) && (x(i) <= wall_x_max);
 
-            // Check if in either slit
-            bool in_upper_slit = (y(j) >= upper_slit_y_min) && (y(j) <= upper_slit_y_max);
-            bool in_lower_slit = (y(j) >= lower_slit_y_min) && (y(j) <= lower_slit_y_max);
-
-            bool in_slit = (in_upper_slit || in_lower_slit);
+            // Check if point is in any slit
+            bool in_any_slit = false;
+            for (const auto& slit : slits) {
+                if (y(j) > slit.first && y(j) < slit.second) {
+                    in_any_slit = true;
+                    break;
+                }
+            }
             
             // Set potential using class member params.v0
-            if (in_wall_x && !in_slit) {
+            if (in_wall_x && !in_any_slit) {
                 V(i, j) = params.v0; // Inside the barrier
             } else {
                 V(i, j) = 0.0; // Outside the barrier
@@ -237,8 +277,12 @@ void Sim::run_simulation(std::string simulation_nr) {
     // Number of time steps
     int num_steps = static_cast<int>(T / dt);
     
+    // Generate output filename with number of slits
+    std::string output_file = "Results/evolution_" + simulation_nr + "_" + std::to_string(num_slits) + "slits.bin";
+    std::string param_file = "Results/parameters_" + simulation_nr + "_" + std::to_string(num_slits) + "slits.bin";
+    
     // Open binary file for writing all timesteps
-    std::ofstream outfile("Results/evolution_" + simulation_nr + ".bin", std::ios::binary);
+    std::ofstream outfile(output_file, std::ios::binary);
     if (!outfile) {
         std::cerr << "Error: Could not open output file!" << std::endl;
         exit(1);
@@ -255,10 +299,10 @@ void Sim::run_simulation(std::string simulation_nr) {
     arma::vec param_vec = {static_cast<double>(M), h, dt, T, 
                            params.xc, params.yc, params.sigma_x, 
                            params.sigma_y, params.px, params.py, params.v0};
-    param_vec.save("Results/parameters_" + simulation_nr + ".bin");
+    param_vec.save(param_file);
     
     std::cout << "Starting simulation with " << num_steps << " time steps..." << std::endl;
-    std::cout << "Output will be saved to " << "Results/evolution_" + simulation_nr + ".bin" << std::endl;
+    std::cout << "Output will be saved to " << output_file << std::endl;
     
     // Time evolution loop
     for (int n = 0; n < num_steps; n++) {
@@ -268,8 +312,9 @@ void Sim::run_simulation(std::string simulation_nr) {
         // Solve: A * u_next = b
         u_vec = arma::spsolve(A, b_vec, "superlu");
         
-        // Progress bar every 1%
-        if ((n + 1) % (num_steps / 100) == 0 || n == 0) {
+        // Progress bar - update every 1% or at least every step if num_steps < 100
+        int update_interval = std::max(1, num_steps / 100);
+        if ((n + 1) % update_interval == 0 || n == 0 || n == num_steps - 1) {
             double progress = 100.0 * (n + 1) / num_steps;
             int barWidth = 50;
             int pos = static_cast<int>(barWidth * progress / 100.0);

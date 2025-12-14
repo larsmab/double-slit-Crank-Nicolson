@@ -17,19 +17,18 @@ def read_from_binary(param_file, evolution_file):
     dt = params[2]
     T = params[3]
     num_steps = int(T / dt)
+
+    print(f"Grid size: {M}x{M}")
+    print(f"Time steps: {num_steps + 1}")
+    print(f"dt: {dt}, T: {T}")
+
     # Read evolution.bin
-    # Note: Armadillo stores matrices in column-major order (Fortran-style)
-    # When we reshape in NumPy (row-major/C-style), dimensions get swapped
-    # So we need to transpose to get correct (time, x, y) order
     evolution = np.memmap(evolution_file, 
                           dtype=np.complex128, 
                           mode='r', 
                           shape=(num_steps + 1, M, M))
     
-    # Transpose to convert from (time, y, x) to (time, x, y)
-    evolution = np.transpose(evolution, (0, 2, 1))
-    
     return params, evolution
 
 # Example usage
-#params, evolution = read_from_binary("Results/parameters_8.bin", "Results/evolution_8.bin")
+params, evolution = read_from_binary("Results/parameters_8.bin", "Results/evolution_8.bin")

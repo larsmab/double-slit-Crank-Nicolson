@@ -2,6 +2,7 @@ import numpy as np
 from ReadFromBinary import read_from_binary
 import matplotlib.pyplot as plt
 import os
+import sys
 
 def plot_prob_detector(evolution_file, param_file, x_pos, t, title=None, save=False):
 
@@ -18,8 +19,8 @@ def plot_prob_detector(evolution_file, param_file, x_pos, t, title=None, save=Fa
     print(f"Evolution shape: {evolution.shape}")
 
     # Extract the wavefunction at time t_index and x position x_index
-    # After transpose in read_from_binary, evolution is (time, x, y)
-    psi_at_detector = evolution[t_index, x_index, :]
+    # evolution is (time, y, x) due to column-major storage
+    psi_at_detector = evolution[t_index, :, x_index]
 
     # Calculate probability density at the detector position
     prob_density = np.abs(psi_at_detector)**2
@@ -60,7 +61,7 @@ def plot_prob_detector(evolution_file, param_file, x_pos, t, title=None, save=Fa
     
     if save:
         base = os.path.splitext(os.path.basename(evolution_file))[0]
-        pdf_name = f"Results/{base}_prob_at_detector_x{x_pos}_t{t:.3f}.pdf"
+        pdf_name = f"Results/{base}_prob_at_detector_x={x_pos}_t={t:.3f}.pdf"
         plt.savefig(pdf_name)
         print(f"Saved figure to {pdf_name}")
     
@@ -68,5 +69,15 @@ def plot_prob_detector(evolution_file, param_file, x_pos, t, title=None, save=Fa
 
     return prob_density, t
 
+
+
 # Example usage
-prob_density, time = plot_prob_detector("Results/evolution_8.bin","Results/parameters_8.bin", x_pos=0.8, t=0.002, title=None, save=True)
+# Add command line argument for file names
+evolution_file_path = sys.argv[1]
+param_file_path = sys.argv[2]
+
+if len(sys.argv) != 3:
+    print("Usage: python Prob_detector.py <evolution_file> <param_file>")
+    sys.exit(1)
+
+prob_density, time = plot_prob_detector(evolution_file_path, param_file_path, x_pos=0.8, t=0.002, title=None, save=True)

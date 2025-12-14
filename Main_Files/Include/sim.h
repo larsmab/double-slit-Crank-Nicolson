@@ -16,6 +16,7 @@ class Sim {
 public:
     //variables
     int M;
+    int num_slits; // Number of slits in the barrier
     double dt, T, h;
     arma::sp_cx_mat A, B; //FN iterating matrices
     arma::cx_mat u, u_next; //sikkert nyttig med current og neste state lagret
@@ -24,7 +25,7 @@ public:
     Params params; // Store parameters
 
     //methods
-    Sim(const std::string& filename); //initialization from parameter file
+    Sim(const std::string& filename, int number_of_slits); //initialization from parameter file
 
     int index(int i, int j); //translates to index in vector
 
@@ -33,7 +34,7 @@ public:
     // Initialise the wavefunction state
     void init_state();
     // Initialise the potential with double-slit barrier(s)
-    void init_potential();
+    void init_potential(int number_of_slits);
 
     // Run the simulation
     void run_simulation(std::string output_file_path="Results/evolution.bin");

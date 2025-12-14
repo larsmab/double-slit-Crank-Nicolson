@@ -2,6 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import os
 from ReadFromBinary import read_from_binary
+import sys
 
 def plot_prob_colourmap(evolution_file, param_file, times_to_plot=[0.0, 0.001, 0.002], title=None, save=False):
     """
@@ -39,9 +40,6 @@ def plot_prob_colourmap(evolution_file, param_file, times_to_plot=[0.0, 0.001, 0
     
     # Calculate actual times
     actual_times = [idx * dt for idx in timesteps]
-    print(f"\nActual times:")
-    for idx, t in zip(timesteps, actual_times):
-        print(f"Timestep {idx}: t = {t:.6f}")
 
     # Set matplotlib style to match LaTeX document
     plt.rcParams.update({
@@ -134,8 +132,16 @@ def plot_prob_colourmap(evolution_file, param_file, times_to_plot=[0.0, 0.001, 0
         
         plt.show()
 
-plot_prob_colourmap('Results/evolution_8.bin', 
-                      'Results/parameters_8.bin', 
+# Add command line arguments for file names
+evolution_file_path = sys.argv[1]
+param_file_path = sys.argv[2]
+
+if len(sys.argv) != 3:
+    print("Usage: python Prob_colourmap.py <evolution_file> <param_file>")
+    sys.exit(1)
+
+plot_prob_colourmap(evolution_file_path,
+                      param_file_path, 
                       times_to_plot=[0.0, 0.001, 0.002], 
                       title = None, 
                       save=True)

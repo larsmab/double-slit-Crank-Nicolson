@@ -6,12 +6,12 @@ from ReadFromBinary import read_from_binary
 def plot_prob_derivation(evolution_file, param_file, title, save):
 
     params, psi = read_from_binary(param_file, evolution_file) # Read from binary file
-    M = int(params[0])
+    dt = params[2]
     T = params[3]
-    num_states = psi.shape[0]
+    num_steps = int(T / dt)
 
 
-    times = np.linspace(0, T, num_states)
+    times = np.linspace(0, T, num_steps + 1)
 
     # Compute total probability at each time
     P = np.sum(np.abs(psi)**2, axis = (1,2))
@@ -35,8 +35,8 @@ def plot_prob_derivation(evolution_file, param_file, title, save):
     FIG_HEIGHT = FIG_WIDTH * 1.0    # adjust aspect ratio
     # Plot
     fig, ax = plt.subplots(figsize=(FIG_WIDTH, FIG_HEIGHT))
-    ax.plot(times, deviation)
-    ax.set_xlabel("Time", fontsize = 12)
+    ax.plot(times*1e3, deviation)
+    ax.set_xlabel(r"Time $10^{-3}$", fontsize = 12)
     ax.set_ylabel("$|P(t)-1|$", fontsize = 12)
     if title:
         ax.set_title(title)

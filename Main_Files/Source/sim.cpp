@@ -210,7 +210,7 @@ void Sim::init_potential() {
 }
 
 // Run simulation function
-void Sim::run_simulation(std::string output_file_path) {
+void Sim::run_simulation(std::string simulation_nr) {
     int dim_inr = (M-2) * (M-2); // Number of interior points
     arma::cx_vec u_vec(dim_inr);
     arma::cx_vec b_vec(dim_inr);
@@ -227,7 +227,7 @@ void Sim::run_simulation(std::string output_file_path) {
     int num_steps = static_cast<int>(T / dt);
     
     // Open binary file for writing all timesteps
-    std::ofstream outfile(output_file_path, std::ios::binary);
+    std::ofstream outfile("Results/evolution_" + simulation_nr + ".bin", std::ios::binary);
     if (!outfile) {
         std::cerr << "Error: Could not open output file!" << std::endl;
         exit(1);
@@ -244,10 +244,10 @@ void Sim::run_simulation(std::string output_file_path) {
     arma::vec param_vec = {static_cast<double>(M), h, dt, T, 
                            params.xc, params.yc, params.sigma_x, 
                            params.sigma_y, params.px, params.py, params.v0};
-    param_vec.save("Results/parameters.bin");
+    param_vec.save("Results/parameters_" + simulation_nr + ".bin");
     
     std::cout << "Starting simulation with " << num_steps << " time steps..." << std::endl;
-    std::cout << "Output will be saved to " << output_file_path << std::endl;
+    std::cout << "Output will be saved to " << "Results/evolution_" + simulation_nr + ".bin" << std::endl;
     
     // Time evolution loop
     for (int n = 0; n < num_steps; n++) {
@@ -293,7 +293,7 @@ void Sim::run_simulation(std::string output_file_path) {
     std::cout << std::endl; // New line after progress bar
     
     // Save time vector to binary file
-    times.save("Results/times.bin");
+    times.save("Results/times_" + simulation_nr + ".bin");
     
     // Store final state in u
     u.zeros();

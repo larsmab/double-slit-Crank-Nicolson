@@ -32,4 +32,6 @@
 *.app
 *.bin
 
+
+*_pycache__/
 .vscode

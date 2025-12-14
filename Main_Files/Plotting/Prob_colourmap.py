@@ -1,7 +1,7 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import os
-
+from ReadFromBinary import read_from_binary
 
 def plot_prob_colourmap(evolution_file, param_file, times_to_plot=[0.0, 0.001, 0.002], title=None, save=False):
     """
@@ -15,11 +15,7 @@ def plot_prob_colourmap(evolution_file, param_file, times_to_plot=[0.0, 0.001, 0
     - save: whether to save the figure as PDF
     """
     # Read parameters with Armadillo format
-    with open(param_file, 'rb') as f:
-        header_line = f.readline().decode('ascii').strip()
-        dims_line = f.readline().decode('ascii').strip()
-        n_rows, n_cols = map(int, dims_line.split())
-        params = np.fromfile(f, dtype=np.float64, count=n_rows * n_cols)
+    params, evolution = read_from_binary(param_file, evolution_file)
 
     M = int(params[0])
     h = params[1]
@@ -30,12 +26,6 @@ def plot_prob_colourmap(evolution_file, param_file, times_to_plot=[0.0, 0.001, 0
     print(f"Grid size: {M}x{M}")
     print(f"Time steps: {num_steps + 1}")
     print(f"dt: {dt}, T: {T}")
-
-    # Read evolution.bin
-    evolution = np.memmap(evolution_file, 
-                          dtype=np.complex128, 
-                          mode='r', 
-                          shape=(num_steps + 1, M, M))
 
     # Calculate timestep indices for desired times
     timesteps = [int(t / dt) for t in times_to_plot]
@@ -100,7 +90,7 @@ def plot_prob_colourmap(evolution_file, param_file, times_to_plot=[0.0, 0.001, 0
         real = ax.imshow(real_data, extent=[0, 1, 0, 1], origin='lower', cmap='magma', 
                         aspect='equal')
         cbar = plt.colorbar(real, ax=ax, fraction=0.046, pad=0.04, format='%.1e')
-        cbar.set_label('Re(u)', rotation=270, labelpad=15)
+        cbar.set_label('|Re(u)|', rotation=270, labelpad=15)
         ax.set_title(f't = {t:.3f}', fontsize=12)
         ax.set_xlabel('x', fontsize=12)
         ax.set_ylabel('y', fontsize=12)
@@ -126,7 +116,7 @@ def plot_prob_colourmap(evolution_file, param_file, times_to_plot=[0.0, 0.001, 0
         imag = ax.imshow(imag_data, extent=[0, 1, 0, 1], origin='lower', cmap='magma', 
                         aspect='equal')
         cbar = plt.colorbar(imag, ax=ax, fraction=0.046, pad=0.04, format='%.1e')
-        cbar.set_label('Im(u)', rotation=270, labelpad=15)
+        cbar.set_label('|Im(u)|', rotation=270, labelpad=15)
         ax.set_title(f't = {t:.3f}', fontsize=12)
         ax.set_xlabel('x', fontsize=12)
         ax.set_ylabel('y', fontsize=12)

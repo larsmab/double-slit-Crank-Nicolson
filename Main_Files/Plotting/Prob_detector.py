@@ -1,0 +1,72 @@
+import numpy as np
+from ReadFromBinary import read_from_binary
+import matplotlib.pyplot as plt
+import os
+
+def plot_prob_detector(evolution_file, param_file, x_pos, t, title=None, save=False):
+
+
+    params, evolution = read_from_binary(param_file, evolution_file) # Read from binary file
+
+    M = int(params[0])
+    h = params[1]
+    dt = params[2]
+
+    # Determine the x index for the detector position
+    x_index = int(x_pos / h)
+    t_index = int(t / dt)
+    print(f"Evolution shape: {evolution.shape}")
+
+    # Extract the wavefunction at time t_index and x position x_index
+    # After transpose in read_from_binary, evolution is (time, x, y)
+    psi_at_detector = evolution[t_index, x_index, :]
+
+    # Calculate probability density at the detector position
+    prob_density = np.abs(psi_at_detector)**2
+    
+    # Normalize to get conditional probability p(y|x=0.8)
+    prob_density /= np.sum(prob_density)
+
+    # Set matplotlib style to match LaTeX document
+    plt.rcParams.update({
+        "font.family": "serif", # match LaTeX document
+        "font.size": 12, # document font size
+        "axes.labelsize": 12,
+        "legend.fontsize": 12,
+        "xtick.labelsize": 12,
+        "ytick.labelsize": 12,
+    })
+
+    COLUMNWIDTH_PT = 246.0 # LaTeX \columnwidth
+    INCHES_PER_PT = 1/72.27
+    FIG_WIDTH = COLUMNWIDTH_PT * INCHES_PER_PT * 1.75
+    FIG_HEIGHT = FIG_WIDTH * 1.0    # Square aspect ratio for single plots
+
+    # Plot the probability density at the chosen time t and x position
+    fig, ax = plt.subplots(figsize=(FIG_WIDTH, FIG_HEIGHT*0.8))
+    
+    y_coords = np.linspace(0, 1, M)
+    ax.plot(y_coords, prob_density, linewidth=2)
+    ax.set_xlabel('y', fontsize=12)
+    ax.set_ylabel('p(y | x={:.2f})'.format(x_pos), fontsize=12)
+    ax.grid(True, alpha=0.3)
+    
+    if title:
+        ax.set_title(f'{title} - x = {x_pos:.2f}, t = {t:.3f}', fontsize=12)
+    else:
+        ax.set_title(f'Probability at x = {x_pos:.2f}, t = {t:.3f}', fontsize=12)
+    
+    plt.tight_layout()
+    
+    if save:
+        base = os.path.splitext(os.path.basename(evolution_file))[0]
+        pdf_name = f"Results/{base}_prob_at_detector_x{x_pos}_t{t:.3f}.pdf"
+        plt.savefig(pdf_name)
+        print(f"Saved figure to {pdf_name}")
+    
+    plt.show()
+
+    return prob_density, t
+
+# Example usage
+prob_density, time = plot_prob_detector("Results/evolution_8.bin","Results/parameters_8.bin", x_pos=0.8, t=0.002, title=None, save=True)

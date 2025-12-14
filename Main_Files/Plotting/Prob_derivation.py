@@ -45,15 +45,14 @@ def plot_prob_derivation(evolution_file, time_file, param_file, title, save):
     FIG_HEIGHT = FIG_WIDTH * 1.0    # adjust aspect ratio
     # Plot
     fig, ax = plt.subplots(figsize=(FIG_WIDTH, FIG_HEIGHT))
-    ax.plot(times, deviation, label="|P(t)-1|")
+    ax.plot(times, deviation)
     ax.set_xlabel("Time", fontsize = 12)
-    ax.set_ylabel("Deviation", fontsize = 12)
+    ax.set_ylabel("|P(t)-1|", fontsize = 12)
     if title:
         ax.set_title(title)
     if save:
         pdf_name = save
         plt.savefig(f"{pdf_name}")
-    ax.legend()
     plt.show()
 
 #plot_prob_derivation("Results/evolution_7.bin","Results/times_7.bin","Results/parameters_7.bin", title = None,save = "test.pdf" )

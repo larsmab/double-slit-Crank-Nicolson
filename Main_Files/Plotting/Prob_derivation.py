@@ -45,5 +45,5 @@ def plot_prob_derivation(evolution_file, param_file, title, save):
         plt.savefig(f"{pdf_name}")
     plt.show()
 
-plot_prob_derivation("Results/evolution_7.bin","Results/parameters_7.bin", title = None,save = "test.pdf" )
-plot_prob_derivation("Results/evolution_7_2.bin","Results/parameters_7_2.bin", title = None,save = "test2.pdf" )
+plot_prob_derivation("Results/evolution_7.bin","Results/parameters_7.bin", title = None,save = "Results/Prob_derivation_no_slit.pdf" )
+plot_prob_derivation("Results/evolution_7_2.bin","Results/parameters_7_2.bin", title = None,save = "Results/Prob_derivation_double_slit.pdf")

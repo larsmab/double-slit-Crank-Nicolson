@@ -31,4 +31,4 @@ def read_from_binary(param_file, evolution_file):
     return params, evolution
 
 # Example usage
-params, evolution = read_from_binary("Results/parameters_8.bin", "Results/evolution_8.bin")
+params, evolution = read_from_binary("Results/parameters_8_2slits.bin", "Results/evolution_8_2slits.bin")

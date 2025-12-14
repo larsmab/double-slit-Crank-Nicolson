@@ -24,16 +24,8 @@ def plot_prob_colourmap(evolution_file, param_file, times_to_plot=[0.0, 0.001, 0
     T = params[3]
     num_steps = int(T / dt)
 
-    print(f"Grid size: {M}x{M}")
-    print(f"Time steps: {num_steps + 1}")
-    print(f"dt: {dt}, T: {T}")
-
     # Calculate timestep indices for desired times
     timesteps = [int(t / dt) for t in times_to_plot]
-    
-    print(f"\nTimestep indices:")
-    for t, idx in zip(times_to_plot, timesteps):
-        print(f"For t = {t}: timestep index = {idx}")
 
     # Extract wavefunctions at specified timesteps
     u_list = [evolution[idx] for idx in timesteps]

@@ -1,7 +1,11 @@
 import numpy as np
 import matplotlib.pyplot as plt
 import os
+import sys
+# Add Source directory to path
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Source'))
 from ReadFromBinary import read_from_binary
+import sys
 
 def plot_prob_derivation(evolution_file, param_file, title, save):
 
@@ -45,5 +49,13 @@ def plot_prob_derivation(evolution_file, param_file, title, save):
         plt.savefig(f"{pdf_name}")
     plt.show()
 
-plot_prob_derivation("Results/evolution_7.bin","Results/parameters_7.bin", title = None,save = "Results/Prob_derivation_no_slit.pdf" )
-plot_prob_derivation("Results/evolution_7_2.bin","Results/parameters_7_2.bin", title = None,save = "Results/Prob_derivation_double_slit.pdf")
+# Example usage
+# Add command line argument for file names
+evolution_file_path = sys.argv[1]
+param_file_path = sys.argv[2]
+
+if len(sys.argv) != 3:
+    print("Usage: python Prob_detector.py <evolution_file> <param_file>")
+    sys.exit(1)
+
+plot_prob_derivation(evolution_file_path, param_file_path, title = None, save = "Results/Deviation.pdf" )

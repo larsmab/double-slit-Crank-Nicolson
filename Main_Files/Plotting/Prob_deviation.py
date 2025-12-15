@@ -23,6 +23,7 @@ def plot_prob_derivation(evolution_file, param_file, title, save):
 
     # Deviation from 1
     deviation = np.abs(P - 1.0)
+    
     #Create plot
     plt.rcParams.update({
             "font.family": "serif",    # match LaTeX document

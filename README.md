@@ -1,9 +1,9 @@
-# Title
+# Simulating the Double-Slit Experiment With the Crank-Nicolson Method
 ---
 
 ## Description
 
-Description of project
+In this project we solve the time-dependent Schrödinger equation, using the Crank-Nicolson method, to simulate the double-slit experiment. We especially analyse the probability density, detection probability (interference pattern), and the deviation in total probability from 1.
 
 Here you will find instructions on how to clone, install and run neccessary files, a structured overview of the folders and files used, as well as in-depth descriptions on some of the specific elements. 
 
@@ -25,7 +25,7 @@ Before installation, make sure you have:
 
 ### SuperLU
 To use SuperLU, Armadillo must be rebuilt with this enabled (if not enabled already).
-To do so, one can run the following commands (Given that Armadillo is installed).
+To do so, one can run the following commands (given that Armadillo is installed).
 
 ```bash
 brew install superlu

@@ -1,8 +1,8 @@
 import numpy as np
 
-# Read parameters saved by Armadillo
+# Helper function to read parameters saved to binary files
 # Armadillo binary format has ASCII header followed by binary data
-def read_from_binary(param_file, evolution_file):
+def read_from_binary(evolution_file, param_file):
     with open(param_file, 'rb') as f:
         # Read header line
         header_line = f.readline().decode('ascii').strip()
@@ -31,4 +31,4 @@ def read_from_binary(param_file, evolution_file):
     return params, evolution
 
 # Example usage
-params, evolution = read_from_binary("Results/parameters_8_2slits.bin", "Results/evolution_8_2slits.bin")
+params, evolution = read_from_binary("Results/evolution_preset_3_2slits.bin", "Results/parameters_preset_3.bin")

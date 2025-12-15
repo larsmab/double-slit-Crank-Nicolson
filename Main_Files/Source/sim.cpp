@@ -5,11 +5,12 @@
 #include <vector>
 #include "../Include/sim.h"
 
+// Class containing simulation methods and variables
 Sim::Sim(const std::string& filename, int number_of_slits)
 {
     // Store number of slits
     num_slits = number_of_slits;
-    
+
     // Read parameters from file
     params = read_params(filename);
     
@@ -26,9 +27,9 @@ Sim::Sim(const std::string& filename, int number_of_slits)
     y = arma::linspace(0, 1, M);
     
     // Initialize matrices to correct size
-    u.set_size(M, M);
-    u_next.set_size(M, M);
-    V.set_size(M, M);
+    u.set_size(M, M); // Current state
+    u_next.set_size(M, M); // Next state
+    V.set_size(M, M); // Potential matrix
 
     init_state(); // Initialise the state
     init_potential(number_of_slits); // Initialise the potential
@@ -40,30 +41,36 @@ int Sim::index(int i, int j) { //i and j should be inner indexes: not 0, or M-1
     return k;
 }
 
-
+// Method to generate Crank-Nicolson matrices A and B
 std::pair<arma::sp_cx_mat, arma::sp_cx_mat> Sim::gen_AB(){
-    int dim_inr = (M-2)*(M-2);
+
+    int dim_inr = (M-2)*(M-2); // Number of interior points
+
     arma::cx_double r(0, dt/(2*h*h));
     arma::cx_vec a(dim_inr),b(dim_inr);
+
     arma::cx_double I(0, 1.0); //imaginary number
     arma::cx_double ar = 1.0 + 4.0*r;
     arma::cx_double br = 1.0 - 4.0*r;
 
+    // Fill diagonal elements with potential
     for (int i = 1; i < M-1 ; i++){
         for (int j = 1; j < M-1; j++){
-            int k = index(i,j);
+            int k = index(i,j); // Translate to vector index
             double Vij = V(i,j);
             a(k) = ar + I*(dt/2.0)*Vij;
             b(k) = br - I*(dt/2.0)*Vij;
         }
     }
 
+    // Build sparse matrices A and B
     arma::sp_cx_mat A(dim_inr, dim_inr);
     A.diag(0) = a;
     A.diag(1).fill(-r);
     A.diag(-1).fill(-r);
     A.diag(M-2).fill(-r);
     A.diag(-(M-2)).fill(-r);
+
     arma::sp_cx_mat B(dim_inr, dim_inr);
     B.diag(0) = b;
     B.diag(1).fill(r);
@@ -71,6 +78,7 @@ std::pair<arma::sp_cx_mat, arma::sp_cx_mat> Sim::gen_AB(){
     B.diag(M-2).fill(r);
     B.diag(-(M-2)).fill(r);
 
+    // Adjust for boundary conditions
     for (int j = 1; j < M-2; j++)
     {
         int jdx = j*(M-2);
@@ -80,13 +88,14 @@ std::pair<arma::sp_cx_mat, arma::sp_cx_mat> Sim::gen_AB(){
         B(jdx-1, jdx) = 0.0;
     }
 
-    //clean up because we use sp_cx_mat
+    // Clean up because we use sp_cx_mat
     A.clean(0.0);
     B.clean(0.0);
 
     return {A,B};
 }
 
+// Method to read parameters from file
 Params Sim::read_params(const std::string& filename) {
     Params params;
     std::ifstream infile(filename);
@@ -111,6 +120,7 @@ Params Sim::read_params(const std::string& filename) {
     
     infile.close();
     
+    // Output read parameters for verification
     std::cout << "Parameters read: h=" << params.h << ", dt=" << params.dt 
               << ", T=" << params.T << ", M will be " << static_cast<int>(1.0/params.h) + 1 << std::endl;
     std::cout << "Initial wavepacket center: (" << params.xc << ", " << params.yc << ")" << std::endl;
@@ -124,7 +134,7 @@ Params Sim::read_params(const std::string& filename) {
 
 
 void Sim::init_state() {
-    // Extract parameters from class member
+    // Extract parameters from Params struct
     double x_c = params.xc;
     double y_c = params.yc;
     double sigma_x = params.sigma_x;
@@ -156,7 +166,7 @@ void Sim::init_state() {
             // Enforce boundary conditions (wavefunction is zero at boundaries)
             // Boundaries: i=0, i=M-1, j=0, j=M-1
             if (i == 0 || i == M-1 || j == 0 || j == M-1) {
-                u(i, j) = 0;
+                u(i, j) = 0; // Boundary points
             } else {
                 u(i, j) = exponent; // Interior points
             }
@@ -164,11 +174,12 @@ void Sim::init_state() {
     }
 
     // Normalise the wavefunction
-    // Project requirement: sum(|u|^2) = 1 (probability, not density)
+    // Regard sum(|u|^2) = 1 as probability, not density -> no h^2 factor
     double norm = std::sqrt(arma::accu(arma::abs(u) % arma::abs(u)));
     u /= norm;
 }
 
+// Method to initialise potential with slits
 void Sim::init_potential(int number_of_slits) {
     // Read in barrier parameters from file
     std::ifstream infile("Main_Files/Include/init_potential.txt");
@@ -194,7 +205,7 @@ void Sim::init_potential(int number_of_slits) {
     int i_wall_min = static_cast<int>((x_wall - wall_thickness/2.0) / h);
     int i_wall_max = static_cast<int>((x_wall + wall_thickness/2.0) / h);
     
-    // Center index (should be M/2 = 100 for M=201)
+    // Center index in y
     int j_centre = M / 2;
     
     // Slit width and separation in grid points
@@ -287,7 +298,7 @@ void Sim::init_potential(int number_of_slits) {
 }
 
 // Run simulation function
-void Sim::run_simulation(std::string simulation_nr) {
+void Sim::run_simulation(std::string preset) {
     int dim_inr = (M-2) * (M-2); // Number of interior points
     arma::cx_vec u_vec(dim_inr);
     arma::cx_vec b_vec(dim_inr);
@@ -304,8 +315,8 @@ void Sim::run_simulation(std::string simulation_nr) {
     int num_steps = static_cast<int>(T / dt);
     
     // Generate output filename with number of slits
-    std::string output_file = "Results/evolution_" + simulation_nr + "_" + std::to_string(num_slits) + "slits.bin";
-    std::string param_file = "Results/parameters_" + simulation_nr + "_" + std::to_string(num_slits) + "slits.bin";
+    std::string output_file = "Results/evolution_" + preset + "_" + std::to_string(num_slits) + "slits.bin";
+    std::string param_file = "Results/parameters_" + preset + ".bin"; // Do not create new files for different slit numbers
     
     // Open binary file for writing all timesteps
     std::ofstream outfile(output_file, std::ios::binary);
@@ -375,7 +386,7 @@ void Sim::run_simulation(std::string simulation_nr) {
     std::cout << std::endl; // New line after progress bar
     
     // Save time vector to binary file
-    times.save("Results/times_" + simulation_nr + ".bin");
+    times.save("Results/times_" + preset + ".bin");
     
     // Store final state in u
     u.zeros();

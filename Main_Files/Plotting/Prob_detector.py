@@ -1,4 +1,8 @@
 import numpy as np
+import sys
+import os
+# Add Source directory to path
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Source'))
 from ReadFromBinary import read_from_binary
 import matplotlib.pyplot as plt
 import os
@@ -50,7 +54,7 @@ def plot_prob_detector(evolution_file, param_file, x_pos, t, title=None, save=Fa
     ax.plot(y_coords, prob_density, linewidth=2)
     ax.set_xlabel('y', fontsize=12)
     ax.set_ylabel('p(y | x={:.2f})'.format(x_pos), fontsize=12)
-    ax.grid(True, alpha=0.3)
+
     
     if title:
         ax.set_title(f'{title} - x = {x_pos:.2f}, t = {t:.3f}', fontsize=12)
@@ -75,9 +79,11 @@ def plot_prob_detector(evolution_file, param_file, x_pos, t, title=None, save=Fa
 # Add command line argument for file names
 evolution_file_path = sys.argv[1]
 param_file_path = sys.argv[2]
+x_pos = sys.argv[3]  # e.g., 0.8
+t = sys.argv[4]      # e.g., 0.002
 
-if len(sys.argv) != 3:
-    print("Usage: python Prob_detector.py <evolution_file> <param_file>")
+if len(sys.argv) != 5:
+    print("Usage: python Prob_detector.py <evolution_file> <param_file> <x_pos> <t>")
     sys.exit(1)
 
-prob_density, time = plot_prob_detector(evolution_file_path, param_file_path, x_pos=0.8, t=0.002, title=None, save=True)
+prob_density, time = plot_prob_detector(evolution_file_path, param_file_path, x_pos=float(x_pos), t=float(t), title=None, save=True)

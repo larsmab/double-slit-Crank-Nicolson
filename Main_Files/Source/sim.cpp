@@ -189,62 +189,88 @@ void Sim::init_potential(int number_of_slits) {
     infile >> key >> equals >> separation;
     infile.close();
 
-    // Derive wall geometry
-    double wall_x_min = x_wall - wall_thickness/2.0;
-    double wall_x_max = x_wall + wall_thickness/2.0;
-
-    // Generate slit positions based on number_of_slits
-    std::vector<std::pair<double, double>> slits;
+    // Convert physical coordinates to indices
+    // Wall x-indices
+    int i_wall_min = static_cast<int>((x_wall - wall_thickness/2.0) / h);
+    int i_wall_max = static_cast<int>((x_wall + wall_thickness/2.0) / h);
+    
+    // Center index (should be M/2 = 100 for M=201)
+    int j_centre = M / 2;
+    
+    // Slit width and separation in grid points
+    int slit_width = static_cast<int>(slit_aperture / h);
+    int slit_separation = static_cast<int>(separation / h);
+    
+    // Generate slit index ranges based on number_of_slits
+    std::vector<std::pair<int, int>> slits;
     
     if (number_of_slits == 1) {
-        // Single slit centered at y_centre
-        double slit_y_min = y_centre - slit_aperture/2.0;
-        double slit_y_max = y_centre + slit_aperture/2.0;
-        slits.push_back({slit_y_min, slit_y_max});
+        // Single slit centered at j_centre
+        int j_start = j_centre - slit_width / 2;
+        int j_end = j_start + slit_width;
+        slits.push_back({j_start, j_end});
     }
     else if (number_of_slits == 2) {
-        // Two slits symmetrically placed around y_centre
-        double mid_y_min = y_centre - separation/2.0;
-        double mid_y_max = y_centre + separation/2.0;
+        // Two slits symmetrically placed around j_centre
+        // Gap between slits is slit_separation grid points
+        int gap_half = slit_separation / 2;
         
-        double lower_slit_y_min = mid_y_min - slit_aperture;
-        double lower_slit_y_max = mid_y_min;
+        // Lower slit: ends at (j_centre - gap_half)
+        int lower_j_end = j_centre - gap_half;
+        int lower_j_start = lower_j_end - slit_width;
         
-        double upper_slit_y_min = mid_y_max;
-        double upper_slit_y_max = mid_y_max + slit_aperture;
+        // Upper slit: starts at (j_centre + gap_half)
+        int upper_j_start = j_centre + gap_half;
+        int upper_j_end = upper_j_start + slit_width;
         
-        slits.push_back({lower_slit_y_min, lower_slit_y_max});
-        slits.push_back({upper_slit_y_min, upper_slit_y_max});
+        slits.push_back({lower_j_start, lower_j_end});
+        slits.push_back({upper_j_start, upper_j_end});
     }
     else if (number_of_slits == 3) {
         // Three slits: one centered, two symmetrically above and below
         // Center slit
-        double center_slit_y_min = y_centre - slit_aperture/2.0;
-        double center_slit_y_max = y_centre + slit_aperture/2.0;
-        slits.push_back({center_slit_y_min, center_slit_y_max});
+        int center_j_start = j_centre - slit_width / 2;
+        int center_j_end = center_j_start + slit_width;
+        slits.push_back({center_j_start, center_j_end});
         
-        // Lower and upper slits at distance (separation + slit_aperture) from center
-        double offset = separation + slit_aperture;
+        // Offset from center to next slit (in grid points)
+        int offset = slit_separation + slit_width;
         
-        double lower_slit_y_min = y_centre - offset - slit_aperture/2.0;
-        double lower_slit_y_max = y_centre - offset + slit_aperture/2.0;
-        slits.push_back({lower_slit_y_min, lower_slit_y_max});
+        // Lower slit: center is at j_centre - offset
+        int lower_center = j_centre - offset;
+        int lower_j_start = lower_center - slit_width / 2;
+        int lower_j_end = lower_j_start + slit_width;
+        slits.push_back({lower_j_start, lower_j_end});
         
-        double upper_slit_y_min = y_centre + offset - slit_aperture/2.0;
-        double upper_slit_y_max = y_centre + offset + slit_aperture/2.0;
-        slits.push_back({upper_slit_y_min, upper_slit_y_max});
+        // Upper slit: center is at j_centre + offset
+        int upper_center = j_centre + offset;
+        int upper_j_start = upper_center - slit_width / 2;
+        int upper_j_end = upper_j_start + slit_width;
+        slits.push_back({upper_j_start, upper_j_end});
+    }
+    
+    // Debug output
+    std::cout << "Slit configuration (" << number_of_slits << " slit(s)):" << std::endl;
+    std::cout << "  Wall x-indices: [" << i_wall_min << ", " << i_wall_max << "]" << std::endl;
+    std::cout << "  Centre index: " << j_centre << " (y = " << y(j_centre) << ")" << std::endl;
+    for (size_t s = 0; s < slits.size(); s++) {
+        int width = slits[s].second - slits[s].first;
+        std::cout << "  Slit " << s+1 << ": indices [" << slits[s].first << ", " 
+                  << slits[s].second << "), width = " << width 
+                  << ", y = [" << y(slits[s].first) << ", " << y(slits[s].second-1) << "]" << std::endl;
     }
     
     // Loop over all M grid points (0 to M-1)
     for (int i = 0; i < M; i++) {
         for (int j = 0; j < M; j++) {
-            // Check if the point is inside the barrier region
-            bool in_wall_x = (x(i) >= wall_x_min) && (x(i) <= wall_x_max);
+            // Check if the point is inside the barrier region (in x)
+            bool in_wall_x = (i >= i_wall_min) && (i <= i_wall_max);
 
-            // Check if point is in any slit
+            // Check if point is in any slit (in y)
             bool in_any_slit = false;
             for (const auto& slit : slits) {
-                if (y(j) > slit.first && y(j) < slit.second) {
+                // Use half-open interval: [start, end)
+                if (j >= slit.first && j < slit.second) {
                     in_any_slit = true;
                     break;
                 }

@@ -111,7 +111,6 @@ SuerLU should now be avaliable. If you do not want to use SuperLU, you are free 
 ## Description of Crucial Files
 ### Files in `Source/`
 - `sim.cpp` - Contains the `Sim` class, implementing all methods necessary to simulate the Double Slit Experiment.
-- `Read_From_Binary.py` - Contains a helper function to read the binary files, returns the evolution and parameters.
 
 ### Files in `Main_files/`
 - `main.cpp`- Main file that implements the `Sim` class. This file can be compiled with
@@ -136,7 +135,7 @@ python Main_files/Plotting/Prob_detector.py Results/[Evolution file] Results/[Pa
 ```bash
 python Main_files/Plotting/Prob_deviation.py Results/[Evolution file] Results/[Parameter file]
 ```
-
+- `Read_From_Binary.py` - Contains a helper function to read the binary files, returns the evolution and parameters.
 
 ## Workflow
 All files should be run from the Project folder (outermost)

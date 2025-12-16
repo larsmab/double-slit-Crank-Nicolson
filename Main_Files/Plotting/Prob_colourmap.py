@@ -2,10 +2,7 @@ import numpy as np
 import matplotlib.pyplot as plt
 import os
 import sys
-# Add Source directory to path
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Source'))
 from ReadFromBinary import read_from_binary
-import sys
 
 def plot_prob_colourmap(evolution_file, param_file, times_to_plot=[0.0, 0.001, 0.002], title=None, save=False):
     """
@@ -18,14 +15,11 @@ def plot_prob_colourmap(evolution_file, param_file, times_to_plot=[0.0, 0.001, 0
     - title: optional title for the figure
     - save: whether to save the figure as PDF
     """
-    # Read parameters with Armadillo format
-    params, evolution = read_from_binary(param_file, evolution_file)
 
-    M = int(params[0])
-    h = params[1]
+    # Read the binary files
+    params, evolution = read_from_binary(evolution_file, param_file)
+
     dt = params[2]
-    T = params[3]
-    num_steps = int(T / dt)
 
     # Calculate timestep indices for desired times
     timesteps = [int(t / dt) for t in times_to_plot]
@@ -67,6 +61,7 @@ def plot_prob_colourmap(evolution_file, param_file, times_to_plot=[0.0, 0.001, 0
         
         plt.tight_layout()
         
+        # Save resulting figure
         if save:
             base = os.path.splitext(os.path.basename(evolution_file))[0]
             pdf_name = f"Results/{base}_prob_t{i}.pdf"

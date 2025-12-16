@@ -1,17 +1,23 @@
 import numpy as np
 import sys
 import os
-# Add Source directory to path
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Source'))
-from ReadFromBinary import read_from_binary
 import matplotlib.pyplot as plt
-import os
-import sys
+from ReadFromBinary import read_from_binary
 
 def plot_prob_detector(evolution_file, param_file, x_pos, t, title=None, save=False):
+    """
+    Pllot detection probability at a specific x position and time.
 
+    Parameters: 
+    - evolution_file: path to evolution.bin file
+    - param_file: path to parameters.bin file
+    - x_pos: x position of the detector
+    - t: time at which to evaluate the probability
+    - title: optional title for the figure
+    - save: whether to save the figure as PDF
+    """
 
-    params, evolution = read_from_binary(param_file, evolution_file) # Read from binary file
+    params, evolution = read_from_binary(evolution_file, param_file) # Read from binary file
 
     M = int(params[0])
     h = params[1]
@@ -20,7 +26,6 @@ def plot_prob_detector(evolution_file, param_file, x_pos, t, title=None, save=Fa
     # Determine the x index for the detector position
     x_index = int(x_pos / h)
     t_index = int(t / dt)
-    print(f"Evolution shape: {evolution.shape}")
 
     # Extract the wavefunction at time t_index and x position x_index
     # evolution is (time, y, x) due to column-major storage
@@ -73,14 +78,11 @@ def plot_prob_detector(evolution_file, param_file, x_pos, t, title=None, save=Fa
 
     return prob_density, t
 
-
-
-# Example usage
 # Add command line argument for file names
 evolution_file_path = sys.argv[1]
 param_file_path = sys.argv[2]
 x_pos = sys.argv[3]  # e.g., 0.8
-t = sys.argv[4]      # e.g., 0.002
+t = sys.argv[4] # e.g., 0.002
 
 if len(sys.argv) != 5:
     print("Usage: python Prob_detector.py <evolution_file> <param_file> <x_pos> <t>")

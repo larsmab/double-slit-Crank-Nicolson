@@ -1,12 +1,10 @@
 import numpy as np
 import sys
 import os
+import matplotlib.pyplot as plt
 # Add Source directory to path
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Source'))
 from ReadFromBinary import read_from_binary
-import matplotlib.pyplot as plt
-import os
-import sys
 
 def plot_prob_detector(evolution_file, param_file, x_pos, t, title=None, save=False):
     """

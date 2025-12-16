@@ -2,8 +2,6 @@ import numpy as np
 import matplotlib.pyplot as plt
 import os
 import sys
-# Add Source directory to path
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Source'))
 from ReadFromBinary import read_from_binary
 
 def plot_prob_derivation(evolution_file, param_file, title, save):

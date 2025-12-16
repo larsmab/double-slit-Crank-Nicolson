@@ -53,7 +53,7 @@ std::pair<arma::sp_cx_mat, arma::sp_cx_mat> Sim::gen_AB(){
     arma::cx_double ar = 1.0 + 4.0*r;
     arma::cx_double br = 1.0 - 4.0*r;
 
-    // Fill diagonal elements with potential
+    // Fill diagonal elements with local timstep evolution coefficients
     for (int i = 1; i < M-1 ; i++){
         for (int j = 1; j < M-1; j++){
             int k = index(i,j); // Translate to vector index
@@ -63,7 +63,7 @@ std::pair<arma::sp_cx_mat, arma::sp_cx_mat> Sim::gen_AB(){
         }
     }
 
-    // Build sparse matrices A and B
+    //fill diagonals representing nearest neighbours (keeping 1d vector structure of u in mind)
     arma::sp_cx_mat A(dim_inr, dim_inr);
     A.diag(0) = a;
     A.diag(1).fill(-r);
@@ -78,7 +78,7 @@ std::pair<arma::sp_cx_mat, arma::sp_cx_mat> Sim::gen_AB(){
     B.diag(M-2).fill(r);
     B.diag(-(M-2)).fill(r);
 
-    // Adjust for boundary conditions
+    // Adjust first sub- and superdiagonal for 1d vector structure of u
     for (int j = 1; j < M-2; j++)
     {
         int jdx = j*(M-2);

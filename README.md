@@ -88,7 +88,7 @@ SuerLU should now be avaliable. If you do not want to use SuperLU, you are free 
 ---
 ### `Main_Files/Source/`
 - **Purpose:** Folder including the main source file `sim.cpp`, implementing all methods to simulate the Double Slit Experiment.
-- **You can add:** New methods in `Isim.cpp` or other source files with helper functions.
+- **You can add:** New methods in `sim.cpp` or other source files with helper functions.
 - **Avoid:** Deleting any files as they are essential for generating results.
 ---
 ### `Results`
